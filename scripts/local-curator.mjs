@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import worker from '../worker/index.mjs';
+import worker from '../worker/extension.mjs';
 import { curationPath } from '../shared/curation.mjs';
 
 const host = '127.0.0.1';

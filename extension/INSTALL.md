@@ -1,4 +1,4 @@
-# 歌荒救星 · 0.6.0
+# 歌荒救星 · 0.6.1
 
 這是可載入的 Chrome / Edge Manifest V3 側欄插件。找歌、歌單與離線視覺卡可直接使用，另外提供選用的 AI 策展短文。建議使用最新版瀏覽器。
 
@@ -45,4 +45,4 @@
 原始專案新增 extension/、scripts/build-extension.mjs、tests/extension.test.mjs。
 在專案根目錄執行 `node scripts/build-extension.mjs`，將共用推薦模組與曲庫複製到插件；變更共用來源後務必重建。
 測試：`node --test tests/*.test.mjs`。
-AI 端點與原網站共用 Worker。可選擇部署雲端端點或執行本機後端。
+可選擇部署側欄專用的雲端 Worker，或執行本機後端。

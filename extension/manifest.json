@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
   "name": "歌荒救星 — 台灣獨立音樂探索",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "在瀏覽器側欄依情境探索台灣獨立音樂，保存待聽清單。不需帳號或 API 金鑰。",
   "minimum_chrome_version": "116",
   "permissions": ["sidePanel", "storage"],
   "optional_host_permissions": [
-    "https://indie-music-savior.a33024503.workers.dev/*",
+    "https://indie-music-savior-extension.a33024503.workers.dev/*",
     "http://127.0.0.1/*"
   ],
   "action": { "default_title": "打開歌荒救星" },

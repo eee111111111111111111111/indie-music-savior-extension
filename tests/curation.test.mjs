@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import worker from '../worker/index.mjs';
+import worker from '../worker/extension.mjs';
 import { requestCuration } from '../extension/ai-curation.mjs';
 import { curationPath, curationPositions, curationProtocol, draftCurationInput } from '../shared/curation.mjs';
 
@@ -26,7 +26,7 @@ const env = {
   CURATION_IP_LIMITER: allow,
   CURATION_GLOBAL_LIMITER: allow
 };
-const host = 'https://indie-music-savior.a33024503.workers.dev';
+const host = 'https://indie-music-savior-extension.a33024503.workers.dev';
 const call = (payload = input, headers = {}, extra = {}) => new Request(host + curationPath, {
   method: 'POST',
   headers: { 'content-type': 'application/json', 'x-indie-curation': curationProtocol, origin, ...headers },
@@ -36,7 +36,7 @@ const call = (payload = input, headers = {}, extra = {}) => new Request(host + c
 
 test('browser sends only ordered editorial tags and requests a matching optional origin on demand', async () => {
   const manifest = JSON.parse(await readFile(new URL('../extension/manifest.json', import.meta.url), 'utf8'));
-  assert.equal(manifest.version, '0.6.0');
+  assert.equal(manifest.version, '0.6.1');
   assert.deepEqual(manifest.optional_host_permissions, [host + '/*', 'http://127.0.0.1/*']);
   assert.deepEqual(curationPositions(8), [1, 4, 8]);
   assert.deepEqual(Object.keys(input.tracks[0]), ['moods', 'genres', 'scenes', 'energy']);
@@ -64,6 +64,18 @@ test('browser sends only ordered editorial tags and requests a matching optional
     fetcher: async () => { sent = true; }
   }), /未授予/);
   assert.equal(sent, false);
+});
+
+test('extension deployment targets its own Worker and serves only the curation API', async () => {
+  const config = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+  const workflow = await readFile(new URL('../.github/workflows/deploy-curator.yml', import.meta.url), 'utf8');
+  assert.equal(config.name, 'indie-music-savior-extension');
+  assert.equal(config.main, 'worker/extension.mjs');
+  assert.ok(workflow.includes(new URL(host).origin));
+  assert.match(workflow, /wrangler deploy --secrets-file/);
+  assert.equal((await worker.fetch(new Request(host + '/status'), env)).status, 404);
+  assert.equal((await worker.fetch(new Request(host + '/recommend'), env)).status, 404);
+  assert.equal((await worker.fetch(new Request(host + curationPath), env)).status, 405);
 });
 
 test('curation route builds one Groq request with sanitized tags, ordered positions and context', async t => {

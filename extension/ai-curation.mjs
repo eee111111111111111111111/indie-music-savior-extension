@@ -2,8 +2,8 @@ import { curationPath, curationProtocol, normalizeCurationText } from './curatio
 
 const servers = {
   cloud: {
-    url: 'https://indie-music-savior.a33024503.workers.dev',
-    permission: 'https://indie-music-savior.a33024503.workers.dev/*'
+    url: 'https://indie-music-savior-extension.a33024503.workers.dev',
+    permission: 'https://indie-music-savior-extension.a33024503.workers.dev/*'
   },
   local: {
     url: 'http://127.0.0.1:8787',

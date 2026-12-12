@@ -1,4 +1,4 @@
-# 歌荒救星 0.6.0 · AI 策展後端
+# 歌荒救星 0.6.1 · AI 策展後端
 
 側欄先依使用者的情境和台灣獨立音樂曲庫選歌。使用者點選「生成 AI 策展短文」後，後端才請 Groq 以繁體中文撰寫開場、轉折、收尾。模型會收到情境文字，以及依實際曲序排列的情緒、風格、場景和能量標籤。側欄會在本機把三段文字對應到第 1 首、中間位置（例如 8 首歌時的第 4 首）和最後一首。換歌、移除歌曲或重新排序後，請重新生成。
 
@@ -21,17 +21,7 @@
 
 ## 讓老師或同學直接使用 AI
 
-部署至原專案的 Cloudflare Worker 後，使用者選「雲端」即可使用自己的擴充功能，金鑰由專案維護者在 Worker 管理。
-
-在具原 Worker 部署權限的 Cloudflare 帳號下，於後端資料夾執行：
-
-```powershell
-npm install
-npx wrangler login
-npx wrangler deploy --dry-run
-```
-
-確認正在使用正確的帳號，並確認 `wrangler.jsonc` 的 `name` 與 `ALLOWED_ORIGIN` 和原專案一致。若 Worker 尚無 `GROQ_API_KEY`，先用 `npx wrangler secret put GROQ_API_KEY` 設定，再執行 `npx wrangler deploy`。部署後將擴充功能切回「雲端」測試。若部署至其他網址，需同步更新 `extension/ai-curation.mjs` 的雲端 URL 和權限範圍，以及 `extension/manifest.json` 的對應連線權限，重新分發擴充功能。
+依 [GitHub Actions 部署說明](README.md#用-github-actions-部署-ai) 發布側欄專用的 Cloudflare Worker。成功部署後，使用者在 v0.6.1 選「雲端」即可使用。若部署至其他網址，請一併更新工作流程中的 `WORKER_URL`、`extension/ai-curation.mjs` 和 `extension/manifest.json`，再重新發佈側欄。
 
 端點提供每分鐘用量限制。可將 `ENABLE_EXTENSION_CURATOR` 設為 `"false"` 並重新部署，以關閉雲端策展。擴充功能會在使用者主動生成時連線，收藏與歌單資料由瀏覽器本機保存。AI 短文在側欄當次開啟期間顯示。
 
