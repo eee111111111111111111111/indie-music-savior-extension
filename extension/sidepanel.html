@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>歌荒救星 · 側欄</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <link rel="stylesheet" href="playlist.css">
+  <script type="module" src="sidepanel.mjs"></script>
+</head>
+<body>
+  <header><div class="brand"><span class="brand-mark" aria-hidden="true">♫</span><div><strong>歌荒救星</strong><small>INDIE MUSIC SAVIOR</small></div></div><span class="version" id="app-version" hidden></span></header>
+  <main>
+    <section class="intro"><p class="eyebrow">TAIWAN INDIE / DISCOVERY</p><h1>讓一首歌，<br>接住此刻的你。</h1><p class="subtle">從台灣獨立音樂裡，找到今天想聽的聲音。</p></section>
+    <nav aria-label="主要功能"><button id="explore-tab" aria-pressed="true">探索音樂</button><button id="playlist-tab" aria-pressed="false">情境歌單</button><button id="saved-tab" aria-pressed="false">待聽 <span id="saved-count">0</span></button></nav>
+    <section id="explore-view">
+      <form id="mood-form"><label for="mood">今天想聽什麼？</label><textarea id="mood" maxlength="220" rows="3" placeholder="例如：陰天的下午，想聽放鬆的獨立搖滾"></textarea><div class="examples"><button type="button" data-mood="深夜，想聽孤單的獨立搖滾">深夜獨處</button><button type="button" data-mood="週末咖啡，想放鬆">慢速週末</button><button type="button" data-mood="想聽有活力的搖滾">想動起來</button></div><div class="actions"><button class="primary" id="find" disabled>依情境找歌 ↗</button><button type="button" id="random" disabled>隨機探索</button></div></form>
+      <p id="status" class="status" role="status" aria-live="polite">正在讀取曲庫…</p>
+      <div id="result"></div>
+      <div id="exhausted" hidden><button id="restart">開始新一輪探索</button></div>
+    </section>
+    <section id="playlist-view" hidden>
+      <form id="playlist-form">
+        <label for="playlist-mood">想做一份什麼樣的歌單？</label>
+        <textarea id="playlist-mood" maxlength="220" rows="2" placeholder="例如：下雨的夜晚，想聽夢幻一點的歌"></textarea>
+        <div id="anchor-row" class="anchor-row" hidden><span id="anchor-name"></span><button id="clear-anchor" type="button">移除</button></div>
+        <div class="playlist-options">
+          <label>首數<select id="playlist-count"><option value="6">6 首</option><option value="8" selected>8 首</option><option value="10">10 首</option><option value="12">12 首</option></select></label>
+          <label>情緒走向<select id="playlist-flow"><option value="steady">維持氛圍</option><option value="rise">慢慢升溫</option><option value="settle">慢慢放鬆</option></select></label>
+        </div>
+        <button class="primary" id="generate-playlist" type="submit">產生歌單</button>
+      </form>
+      <p class="status" id="playlist-status" role="status" aria-live="polite"></p>
+      <section id="playlist-draft" class="playlist-draft" aria-label="目前歌單" hidden>
+        <details id="visual-card" class="visual-card">
+          <summary id="visual-card-toggle">查看策展說明與視覺卡</summary>
+          <p id="curatorial-note" class="note"></p>
+          <section class="ai-curation" aria-labelledby="ai-curation-title">
+            <h2 id="ai-curation-title">AI 策展短文</h2>
+            <p class="subtle" id="ai-curation-disclosure">點選生成時會傳送情境文字與曲序標籤給 AI 服務（預設 Groq）。請勿輸入私人資料。</p>
+            <div class="ai-curation-actions">
+              <button id="generate-curation" type="button" aria-describedby="ai-curation-disclosure">生成 AI 策展短文</button>
+              <select id="curation-mode" aria-label="AI 策展連線方式">
+                <option value="cloud">雲端</option>
+                <option value="local">本機後端</option>
+              </select>
+            </div>
+            <p class="status" id="curation-status" role="status" aria-live="polite"></p>
+            <dl id="curation-text" hidden></dl>
+          </section>
+          <canvas id="cover-canvas" width="1080" height="1080" aria-label="依歌單內容產生的視覺卡" role="img"></canvas>
+          <button id="download-cover" type="button">下載視覺卡 PNG</button>
+        </details>
+        <label for="playlist-name">歌單名稱</label>
+        <input id="playlist-name" type="text" maxlength="60">
+        <ol id="playlist-tracks" class="playlist-tracks"></ol>
+        <div class="actions"><button id="save-playlist" class="primary" type="button">儲存歌單</button><button id="export-playlist" type="button">匯出文字</button></div>
+      </section>
+      <section class="collections" aria-labelledby="collections-title">
+        <h2 id="collections-title">已儲存的歌單</h2>
+        <div id="playlist-collections"></div>
+      </section>
+    </section>
+    <section id="saved-view" hidden>
+      <div class="section-heading"><h2>待聽清單</h2><button id="export" disabled>匯出文字</button></div>
+      <div id="saved-list"></div>
+      <details class="collections"><summary>已聽過的歌曲 <span id="heard-count">0</span></summary><div id="heard-list"></div></details>
+    </section>
+    <p id="error" class="error" role="alert" hidden></p>
+    <dialog id="delete-dialog" aria-labelledby="delete-title">
+      <h2 id="delete-title">刪除這份歌單？</h2>
+      <p id="delete-name"></p>
+      <form method="dialog" class="actions">
+        <button value="cancel" autofocus>取消</button>
+        <button value="delete" id="confirm-delete">刪除歌單</button>
+      </form>
+    </dialog>
+    <footer><p id="catalog-count"></p><p>依曲庫標籤配對情境，部分標籤與簡介仍待試聽複核。</p><p>輸入、收藏與歌單存在此瀏覽器。移除插件會清除資料。</p></footer>
+  </main>
+</body>
+</html>
